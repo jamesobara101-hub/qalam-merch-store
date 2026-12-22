@@ -561,11 +561,11 @@ function renderAdminSettings() {
         <div class="form-row">
           <div class="form-group">
             <label class="form-label" for="st-wa-num">WhatsApp Number (digits only w/ country code)</label>
-            <input class="form-control" id="st-wa-num" value="${esc(s.whatsappNumber || '')}" placeholder="97450001234" />
+            <input class="form-control" id="st-wa-num" value="${esc(s.whatsappNumber || '')}" placeholder="97433879935" />
           </div>
           <div class="form-group">
             <label class="form-label" for="st-wa-disp">WhatsApp Display Format</label>
-            <input class="form-control" id="st-wa-disp" value="${esc(s.whatsappDisplay || '')}" placeholder="+974 5000 1234" />
+            <input class="form-control" id="st-wa-disp" value="${esc(s.whatsappDisplay || '')}" placeholder="+974 3387 9935" />
           </div>
         </div>
         <div class="form-row">
