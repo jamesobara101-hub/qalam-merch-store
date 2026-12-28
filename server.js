@@ -169,7 +169,7 @@ app.post('/api/orders', uploadProof.single('proof'), (req, res) => {
 
     const freeThreshold = Number(db.settings.freeDeliveryThresholdQar) || 0;
     const baseFee = Number(db.settings.deliveryFeeQar) || 0;
-    const deliveryFeeQar = freeThreshold > 0 && subtotalQar >= freeThreshold ? 0 : baseFee;
+    const deliveryFeeQar = baseFee > 0 && freeThreshold > 0 && subtotalQar >= freeThreshold ? 0 : baseFee;
     const totalQar = subtotalQar + deliveryFeeQar;
 
     const currency = ['QAR', 'KES', 'USD'].includes(displayCurrency)

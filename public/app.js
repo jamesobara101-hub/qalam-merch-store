@@ -1,4 +1,4 @@
-// Global storefront state & helpers (shared with admin.js)
+// Ahadi Collections — Storefront Logic & Interactive Flows
 const StoreState = {
   config: null,
   products: [],
@@ -9,7 +9,6 @@ const StoreState = {
   searchQuery: '',
   selectedPayment: 'fawran',
   proofFile: null,
-  proofPreviewUrl: null,
   chatHistory: [],
   chatInitialized: false,
 };
@@ -59,18 +58,16 @@ function formatPrice(qarAmount, forceCurrency) {
 
 function getWhatsAppHref(message) {
   const num = String(StoreState.config?.whatsappNumber || '').replace(/[^0-9]/g, '');
-  return `https://wa.me/${num}?text=${encodeURIComponent(message || `Hi ${StoreState.config?.brandName || ''}, I have a question about your merch.`)}`;
+  return `https://wa.me/${num}?text=${encodeURIComponent(message || `Hi ${StoreState.config?.brandName || 'Ahadi Collections'}, I have a question about your collection.`)}`;
 }
 
 function saveCart() {
-  try {
-    localStorage.setItem('merch_cart_v1', JSON.stringify(StoreState.cart));
-  } catch {}
+  try { localStorage.setItem('ahadi_cart_v1', JSON.stringify(StoreState.cart)); } catch {}
 }
 
 function loadCart() {
   try {
-    const raw = localStorage.getItem('merch_cart_v1');
+    const raw = localStorage.getItem('ahadi_cart_v1') || localStorage.getItem('merch_cart_v1');
     if (raw) StoreState.cart = JSON.parse(raw) || [];
   } catch {
     StoreState.cart = [];
@@ -83,8 +80,9 @@ function getCartSubtotalQar() {
 
 function getDeliveryFeeQar(subtotalQar) {
   if (!subtotalQar) return 0;
-  const freeThreshold = Number(StoreState.config?.freeDeliveryThresholdQar) || 0;
   const baseFee = Number(StoreState.config?.deliveryFeeQar) || 0;
+  if (baseFee <= 0) return 0;
+  const freeThreshold = Number(StoreState.config?.freeDeliveryThresholdQar) || 0;
   return freeThreshold > 0 && subtotalQar >= freeThreshold ? 0 : baseFee;
 }
 
@@ -96,7 +94,7 @@ function updateCartBadge() {
 
 function addToCart(product, variant, qty = 1) {
   if (!product || product.stock <= 0) {
-    showToast('This item is currently sold out.');
+    showToast('This piece is currently sold out.');
     return;
   }
   const chosenVariant = variant || product.variants?.[0] || 'Standard';
@@ -127,65 +125,83 @@ function applyConfigToDOM() {
   const c = StoreState.config;
   if (!c) return;
 
-  document.title = `${c.brandName} — Branded Merch & Preorder Store`;
-  document.getElementById('announcement-bar').textContent = c.announcement || '';
-  document.getElementById('brand-name-header').textContent = c.brandName;
-  document.getElementById('brand-emblem').textContent = (c.brandName || 'M').trim().charAt(0).toUpperCase();
-  document.getElementById('hero-tagline').textContent = `${c.brandTagline} Order in-stock items or reserve preorders and confirm via Ooredoo Money, Fawran, or M-Pesa screenshot.`;
-  document.getElementById('footer-brand-name').textContent = c.brandName;
-  document.getElementById('footer-tagline').textContent = c.brandTagline;
-  document.getElementById('footer-location').textContent = c.location || '';
-  document.getElementById('footer-email').textContent = c.supportEmail || '';
-  document.getElementById('footer-wa-display').textContent = c.whatsappDisplay || c.whatsappNumber;
-  document.getElementById('footer-copyright').textContent = `© 2026 ${c.brandName}. All rights reserved.`;
+  document.title = `${c.brandName} — Official Branded Merch & Preorders`;
+  const ann = document.getElementById('announcement-bar');
+  if (ann) ann.textContent = c.announcement || 'Drop 01 · Preorders Now Open';
 
-  const waHref = getWhatsAppHref(`Hi ${c.brandName}! I'd like to ask about your branded merch.`);
+  const headerName = document.getElementById('brand-name-header');
+  if (headerName) headerName.textContent = c.brandName;
+
+  const heroTitle = document.getElementById('hero-title');
+  if (heroTitle) heroTitle.textContent = c.brandName;
+
+  const heroTagline = document.getElementById('hero-tagline');
+  if (heroTagline) heroTagline.textContent = c.brandTagline || 'Considered garments, stationery, and everyday pieces — crafted in limited runs.';
+
+  const fBrand = document.getElementById('footer-brand-name');
+  if (fBrand) fBrand.textContent = c.brandName;
+
+  const fTag = document.getElementById('footer-tagline');
+  if (fTag) fTag.textContent = c.brandTagline;
+
+  const fLoc = document.getElementById('footer-location');
+  if (fLoc) fLoc.textContent = c.location || '';
+
+  const fEmail = document.getElementById('footer-email');
+  if (fEmail) fEmail.textContent = c.supportEmail || '';
+
+  const fWa = document.getElementById('footer-wa-display');
+  if (fWa) fWa.textContent = c.whatsappDisplay || c.whatsappNumber;
+
+  const fCopy = document.getElementById('footer-copyright');
+  if (fCopy) fCopy.textContent = `© 2026 ${c.brandName}. All rights reserved.`;
+
+  const waHref = getWhatsAppHref(`Hi ${c.brandName}! I'd like to ask about your collection.`);
   document.getElementById('floating-wa-btn').href = waHref;
   document.getElementById('footer-wa-link').href = waHref;
 
   const aiLabel = document.getElementById('ai-mode-label');
   if (aiLabel) {
-    aiLabel.textContent = c.aiMode === 'gemini_live' ? '· Live Gemini AI' : '· Free Built-In AI';
+    aiLabel.textContent = c.aiMode === 'gemini_live' ? '· Live Gemini AI' : '· Free';
   }
-
-  renderPaymentInfoCards();
 }
 
-function renderPaymentInfoCards() {
-  const container = document.getElementById('payment-info-cards');
-  const p = StoreState.config?.payments;
-  if (!container || !p) return;
+function selectCategoryAndScroll(cat) {
+  StoreState.activeCategory = cat;
+  renderCategoryFilters();
+  renderProductGrid();
+  document.getElementById('collection')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
 
-  const cards = [];
-  if (p.ooredoo?.enabled) {
-    cards.push(`
-      <div class="pay-info-card">
-        <div class="pay-info-label"><span>${esc(p.ooredoo.label || 'Ooredoo Money')}</span><span class="pay-tag">Qatar</span></div>
-        <div class="pay-info-detail">${esc(p.ooredoo.walletNumber)}</div>
-        <div class="pay-info-meta">${esc(p.ooredoo.accountName)} · Mobile wallet transfer</div>
-      </div>
-    `);
-  }
-  if (p.fawran?.enabled) {
-    cards.push(`
-      <div class="pay-info-card">
-        <div class="pay-info-label"><span>${esc(p.fawran.label || 'Fawran')}</span><span class="pay-tag">Qatar Instant</span></div>
-        <div class="pay-info-detail">${esc(p.fawran.alias)} · ${esc(p.fawran.mobileNumber)}</div>
-        <div class="pay-info-meta">${esc(p.fawran.beneficiaryName)} · ${esc(p.fawran.bankName)}</div>
-      </div>
-    `);
-  }
-  if (p.mpesa?.enabled) {
-    const primaryNum = p.mpesa.mode === 'Paybill' ? `Paybill ${p.mpesa.paybillNumber}` : p.mpesa.sendPhone;
-    cards.push(`
-      <div class="pay-info-card">
-        <div class="pay-info-label"><span>${esc(p.mpesa.label || 'M-Pesa')}</span><span class="pay-tag">Kenya / KE</span></div>
-        <div class="pay-info-detail">${esc(primaryNum)}</div>
-        <div class="pay-info-meta">${esc(p.mpesa.accountName)} · ${esc(p.mpesa.accountReference)}</div>
-      </div>
-    `);
-  }
-  container.innerHTML = cards.join('');
+function renderCategoryTiles() {
+  const wrap = document.getElementById('category-tiles');
+  if (!wrap) return;
+  const catOrder = ['Apparel', 'Calendars', 'Accessories', 'Sets'];
+  const presentCats = [...new Set(StoreState.products.map((p) => p.category).filter(Boolean))];
+  const ordered = [
+    ...catOrder.filter((c) => presentCats.includes(c)),
+    ...presentCats.filter((c) => !catOrder.includes(c)),
+  ].slice(0, 4);
+
+  wrap.innerHTML = ordered
+    .map((cat) => {
+      const sample = StoreState.products.find((p) => p.category === cat);
+      const count = StoreState.products.filter((p) => p.category === cat).length;
+      return `
+        <button type="button" class="cat-tile" data-tile-cat="${esc(cat)}">
+          <img src="${esc(sample?.image || '/images/hero-merch.jpg')}" alt="${esc(cat)}" class="cat-tile-img" loading="lazy" />
+          <div class="cat-tile-body">
+            <strong>${esc(cat)}</strong>
+            <span>${count} ${count === 1 ? 'piece' : 'pieces'} &rarr;</span>
+          </div>
+        </button>
+      `;
+    })
+    .join('');
+
+  wrap.querySelectorAll('[data-tile-cat]').forEach((btn) => {
+    btn.addEventListener('click', () => selectCategoryAndScroll(btn.dataset.tileCat));
+  });
 }
 
 function renderCategoryFilters() {
@@ -197,11 +213,11 @@ function renderCategoryFilters() {
   wrap.innerHTML = categories
     .map(
       (cat) =>
-        `<button type="button" class="pill-btn ${cat === StoreState.activeCategory ? 'active' : ''}" data-cat="${esc(cat)}">${esc(cat)}</button>`
+        `<button type="button" class="tab-underline-btn ${cat === StoreState.activeCategory ? 'active' : ''}" data-cat="${esc(cat)}">${esc(cat)}</button>`
     )
     .join('');
 
-  wrap.querySelectorAll('.pill-btn').forEach((btn) => {
+  wrap.querySelectorAll('.tab-underline-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       StoreState.activeCategory = btn.dataset.cat;
       renderCategoryFilters();
@@ -225,8 +241,13 @@ function renderProductGrid() {
     return true;
   });
 
+  const countEl = document.getElementById('result-count');
+  if (countEl) {
+    countEl.textContent = `${filtered.length} ${filtered.length === 1 ? 'piece' : 'pieces'}`;
+  }
+
   if (filtered.length === 0) {
-    grid.innerHTML = `<div class="empty-state"><strong>No matching merch found.</strong><p style="margin:6px 0 0;">Try clearing your filters or search query.</p></div>`;
+    grid.innerHTML = `<div class="empty-state"><strong>No matching pieces found.</strong><p style="margin:6px 0 0;">Try clearing your category filter or search term.</p></div>`;
     return;
   }
 
@@ -241,19 +262,22 @@ function renderProductGrid() {
             <img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy" />
             <span class="status-badge ${badgeClass}">${badgeText}</span>
           </div>
-          <div class="product-body">
-            <div class="product-category">${esc(p.category)}</div>
-            <h3 class="product-title" data-open-product="${esc(p.id)}">${esc(p.name)}</h3>
-            <div class="product-ship">${esc(soldOut ? 'Restocking soon' : `${p.shipEstimate} · ${p.stock} left`)}</div>
-            <div class="product-footer">
+          <div class="product-info-row">
+            <div>
+              <div class="product-category">${esc(p.category)}</div>
+              <h3 class="product-title" data-open-product="${esc(p.id)}">${esc(p.name)}</h3>
               <div class="price-block">
                 <span class="price-current">${formatPrice(p.priceQar)}</span>
                 ${p.compareAtQar ? `<span class="price-compare">${formatPrice(p.compareAtQar)}</span>` : ''}
               </div>
-              <button type="button" class="btn btn-primary btn-sm" ${soldOut ? 'disabled' : ''} data-quick-add="${esc(p.id)}">
-                ${soldOut ? 'Sold Out' : p.availability === 'preorder' ? 'Preorder' : 'Add to Bag'}
-              </button>
             </div>
+            <button type="button" class="quick-bag-btn" ${soldOut ? 'disabled' : ''} data-quick-add="${esc(p.id)}" aria-label="Add ${esc(p.name)} to bag" title="${soldOut ? 'Sold Out' : 'Add to bag'}">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path>
+                <path d="M3 6h18"></path>
+                <path d="M16 10a4 4 0 0 1-8 0"></path>
+              </svg>
+            </button>
           </div>
         </article>
       `;
@@ -267,13 +291,69 @@ function renderProductGrid() {
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
       const prod = StoreState.products.find((p) => p.id === btn.dataset.quickAdd);
-      if (prod && prod.variants && prod.variants.length > 1) {
-        openProductDetail(prod.id);
-      } else {
-        addToCart(prod);
-      }
+      if (prod && prod.variants && prod.variants.length > 1) openProductDetail(prod.id);
+      else addToCart(prod);
     });
   });
+}
+
+function renderSignaturePieces() {
+  const wrap = document.getElementById('signature-grid');
+  if (!wrap) return;
+  const picks = StoreState.products.filter((p) => p.featured).slice(0, 3);
+  const list = picks.length >= 3 ? picks : StoreState.products.slice(0, 3);
+
+  wrap.innerHTML = list
+    .map((p) => {
+      const soldOut = p.stock <= 0;
+      return `
+        <article class="sig-card">
+          <img src="${esc(p.image)}" alt="${esc(p.name)}" data-sig-open="${esc(p.id)}" loading="lazy" />
+          <div>
+            <span class="product-category">${esc(p.availability === 'preorder' ? 'Preorder' : 'In Stock')}</span>
+            <h3 data-sig-open="${esc(p.id)}">${esc(p.name)}</h3>
+            <div class="price-block">
+              <span class="price-current">${formatPrice(p.priceQar)}</span>
+            </div>
+            <p class="sig-desc">${esc(p.description)}</p>
+            <button type="button" class="btn btn-primary btn-sm" ${soldOut ? 'disabled' : ''} data-sig-add="${esc(p.id)}">
+              ${soldOut ? 'Sold Out' : 'Quick Add'}
+            </button>
+          </div>
+        </article>
+      `;
+    })
+    .join('');
+
+  wrap.querySelectorAll('[data-sig-open]').forEach((el) =>
+    el.addEventListener('click', () => openProductDetail(el.dataset.sigOpen))
+  );
+  wrap.querySelectorAll('[data-sig-add]').forEach((btn) =>
+    btn.addEventListener('click', () => {
+      const prod = StoreState.products.find((p) => p.id === btn.dataset.sigAdd);
+      if (prod && prod.variants && prod.variants.length > 1) openProductDetail(prod.id);
+      else addToCart(prod);
+    })
+  );
+}
+
+function updateDynamicPriceLabels() {
+  const bundle = StoreState.products.find((p) => p.category === 'Sets');
+  const bundleEl = document.getElementById('hero-bundle-sub');
+  if (bundleEl) {
+    const savingsQar = bundle && bundle.compareAtQar ? Math.max(0, bundle.compareAtQar - bundle.priceQar) : 55;
+    bundleEl.textContent = savingsQar > 0
+      ? `Save ${formatPrice(savingsQar)} · Open for preorder`
+      : 'Open for preorder';
+  }
+
+  const cal = StoreState.products.find((p) => p.id === 'prod-calendar-2027' || p.category === 'Calendars');
+  const calPriceEl = document.getElementById('hero-chip-cal-price');
+  if (cal && calPriceEl) calPriceEl.textContent = formatPrice(cal.priceQar);
+
+  const brac = StoreState.products.find((p) => p.id === 'prod-bracelets-trio' || /bracelet/i.test(p.name));
+  const bracPriceEl = document.getElementById('hero-chip-brac-price');
+  if (brac && bracPriceEl) bracPriceEl.textContent = formatPrice(brac.priceQar);
 }
 
 function openProductDetail(productId) {
@@ -316,7 +396,7 @@ function openProductDetail(productId) {
 
         <div class="form-group" style="display:flex;align-items:center;gap:14px;margin:18px 0 20px;">
           <div class="qty-control">
-            <button type="button" id="pm-qty-minus" aria-label="Decrease quantity">−</button>
+            <button type="button" id="pm-qty-minus" aria-label="Decrease quantity">&minus;</button>
             <span id="pm-qty-val">1</span>
             <button type="button" id="pm-qty-plus" aria-label="Increase quantity">+</button>
           </div>
@@ -326,7 +406,7 @@ function openProductDetail(productId) {
         </div>
 
         <a href="${waAskUrl}" target="_blank" rel="noopener" class="btn btn-secondary btn-block btn-sm">
-          Ask About This Item on WhatsApp
+          Ask on WhatsApp
         </a>
       </div>
     </div>
@@ -363,7 +443,7 @@ function renderCartDrawer() {
   if (!container || !footer) return;
 
   if (StoreState.cart.length === 0) {
-    container.innerHTML = `<div class="empty-state" style="border:none;background:transparent;"><p>Your bag is currently empty.</p><button type="button" class="btn btn-secondary btn-sm" id="cart-browse-btn">Browse Merch</button></div>`;
+    container.innerHTML = `<div class="empty-state" style="border:none;background:transparent;"><p>Your bag is currently empty.</p><button type="button" class="btn btn-secondary btn-sm" id="cart-browse-btn">Browse Collection</button></div>`;
     footer.innerHTML = '';
     document.getElementById('cart-browse-btn')?.addEventListener('click', () => closeOverlay('cart-drawer'));
     return;
@@ -378,7 +458,7 @@ function renderCartDrawer() {
             <div class="cart-item-name">${esc(item.name)}</div>
             <div class="cart-item-meta">${esc(item.variant)} · ${item.availability === 'preorder' ? 'Preorder' : 'In Stock'}</div>
             <div class="qty-control" style="transform:scale(.9);transform-origin:left center;">
-              <button type="button" data-cart-dec="${idx}" aria-label="Decrease">−</button>
+              <button type="button" data-cart-dec="${idx}" aria-label="Decrease">&minus;</button>
               <span>${item.qty}</span>
               <button type="button" data-cart-inc="${idx}" aria-label="Increase">+</button>
             </div>
@@ -422,15 +502,15 @@ function renderCartDrawer() {
   const subtotal = getCartSubtotalQar();
   const fee = getDeliveryFeeQar(subtotal);
   const total = subtotal + fee;
-  const freeThreshold = Number(StoreState.config?.freeDeliveryThresholdQar) || 0;
 
   footer.innerHTML = `
     <div class="summary-row"><span>Subtotal</span><span>${formatPrice(subtotal)}</span></div>
-    <div class="summary-row"><span>Delivery</span><span>${fee === 0 ? 'Free' : formatPrice(fee)}</span></div>
-    ${fee > 0 && freeThreshold > 0 ? `<div style="font-size:12px;color:var(--pine);margin-bottom:8px;">Add ${formatPrice(freeThreshold - subtotal)} more for free delivery.</div>` : ''}
+    ${fee > 0 ? `<div class="summary-row"><span>Delivery</span><span>${formatPrice(fee)}</span></div>` : ''}
     <div class="summary-row total"><span>Total</span><span>${formatPrice(total)}</span></div>
-    <button type="button" class="btn btn-primary btn-block" id="proceed-checkout-btn">Proceed to Manual Payment</button>
-    <p style="font-size:11.5px;color:var(--ink-muted);text-align:center;margin:10px 0 0;">Pay via Ooredoo Money, Fawran, or M-Pesa & upload screenshot proof.</p>
+    <button type="button" class="btn btn-primary btn-block" id="proceed-checkout-btn">Proceed to Checkout</button>
+    <p style="font-size:11.5px;color:var(--ink-muted);text-align:center;margin:10px 0 0;">
+      ${fee > 0 ? 'Transfer details provided at checkout.' : 'Delivery details confirmed after order. Transfer info shown at checkout.'}
+    </p>
   `;
 
   document.getElementById('proceed-checkout-btn').addEventListener('click', () => {
@@ -491,11 +571,10 @@ function copyRow(label, value) {
 
 function openCheckoutModal() {
   if (StoreState.cart.length === 0) {
-    showToast('Add an item to your bag first.');
+    showToast('Add a piece to your bag first.');
     return;
   }
   StoreState.proofFile = null;
-  StoreState.proofPreviewUrl = null;
 
   const subtotal = getCartSubtotalQar();
   const fee = getDeliveryFeeQar(subtotal);
@@ -512,15 +591,15 @@ function openCheckoutModal() {
       <div id="checkout-error" class="error-banner" style="display:none;"></div>
       <div class="checkout-grid">
         <div>
-          <h3 class="checkout-step-heading">1. Client & Delivery Details</h3>
+          <h3 class="checkout-step-heading">1. Client Details</h3>
           <div class="form-row">
             <div class="form-group">
               <label class="form-label" for="co-name">Full Name *</label>
-              <input class="form-control" id="co-name" name="customerName" required placeholder="e.g. Amina Hassan" />
+              <input class="form-control" id="co-name" name="customerName" required placeholder="Your full name" />
             </div>
             <div class="form-group">
               <label class="form-label" for="co-phone">WhatsApp / Phone *</label>
-              <input class="form-control" id="co-phone" name="phone" required placeholder="+974 5000 0000" />
+              <input class="form-control" id="co-phone" name="phone" required placeholder="+974 ..." />
             </div>
           </div>
           <div class="form-row">
@@ -534,15 +613,15 @@ function openCheckoutModal() {
             </div>
           </div>
           <div class="form-group">
-            <label class="form-label" for="co-address">Street / Building / Delivery Note</label>
-            <input class="form-control" id="co-address" name="address" placeholder="Street, apartment, or pickup preference" />
+            <label class="form-label" for="co-address">Location / Pickup Note</label>
+            <input class="form-control" id="co-address" name="address" placeholder="Area, building, or pickup preference" />
           </div>
 
-          <h3 class="checkout-step-heading">2. Choose Payment Method & Send Total</h3>
+          <h3 class="checkout-step-heading">2. Select Payment &amp; Transfer Total</h3>
           <div class="payment-choice-grid" id="payment-method-tabs">
             ${enabledMethods
               .map((m) => {
-                const sub = m === 'mpesa' ? 'KES Mobile Money' : m === 'fawran' ? 'Qatar Instant' : 'Qatar Wallet';
+                const sub = m === 'mpesa' ? 'KES Transfer' : m === 'fawran' ? 'Instant Transfer' : 'Mobile Wallet';
                 const label = StoreState.config?.payments?.[m]?.label || m;
                 return `<button type="button" class="payment-choice ${m === StoreState.selectedPayment ? 'active' : ''}" data-pay="${m}"><strong>${esc(label)}</strong><span>${sub}</span></button>`;
               })
@@ -553,10 +632,10 @@ function openCheckoutModal() {
             ${getPaymentInstructionHTML(StoreState.selectedPayment, total)}
           </div>
 
-          <h3 class="checkout-step-heading">3. Upload Proof of Payment Screenshot</h3>
+          <h3 class="checkout-step-heading">3. Upload Payment Screenshot</h3>
           <div class="form-group">
-            <label class="form-label" for="co-ref">Transaction Reference / Sender Name (optional)</label>
-            <input class="form-control" id="co-ref" name="paymentRef" placeholder="e.g. M-Pesa code or Fawran ref" />
+            <label class="form-label" for="co-ref">Reference Code / Sender Name (optional)</label>
+            <input class="form-control" id="co-ref" name="paymentRef" placeholder="e.g. transfer reference or M-Pesa code" />
           </div>
           <div class="upload-dropzone" id="proof-dropzone">
             <input type="file" id="proof-file-input" accept="image/*" hidden />
@@ -576,21 +655,21 @@ function openCheckoutModal() {
                 .map(
                   (i) => `
                 <div style="display:flex;justify-content:space-between;gap:10px;font-size:13px;">
-                  <span><strong>${i.qty}×</strong> ${esc(i.name)} <span style="color:var(--ink-muted);">(${esc(i.variant)})</span></span>
+                  <span><strong>${i.qty}&times;</strong> ${esc(i.name)} <span style="color:var(--ink-muted);">(${esc(i.variant)})</span></span>
                   <span style="white-space:nowrap;font-weight:600;">${formatPrice(i.priceQar * i.qty)}</span>
                 </div>`
                 )
                 .join('')}
             </div>
             <div class="summary-row"><span>Subtotal</span><span>${formatPrice(subtotal)}</span></div>
-            <div class="summary-row"><span>Delivery</span><span>${fee === 0 ? 'Free' : formatPrice(fee)}</span></div>
-            <div class="summary-row total"><span>Amount Due</span><span>${formatPrice(total)}</span></div>
-            ${StoreState.currency !== 'QAR' ? `<div style="font-size:12px;color:var(--ink-muted);margin-bottom:12px;">Approx. ${total} QAR · ${formatPrice(total, 'KES')}</div>` : ''}
+            ${fee > 0 ? `<div class="summary-row"><span>Delivery</span><span>${formatPrice(fee)}</span></div>` : ''}
+            <div class="summary-row total"><span>Total</span><span>${formatPrice(total)}</span></div>
+            ${fee === 0 ? `<p style="font-size:12px;color:var(--ink-muted);margin:-6px 0 12px;">Delivery arrangements &amp; any applicable fee will be confirmed directly after your order.</p>` : ''}
             <div class="form-group">
               <label class="form-label" for="co-notes">Gift / Sizing Notes</label>
-              <textarea class="form-control" id="co-notes" name="notes" placeholder="Optional notes for our team..."></textarea>
+              <textarea class="form-control" id="co-notes" name="notes" placeholder="Optional notes..."></textarea>
             </div>
-            <button type="submit" class="btn btn-primary btn-block" id="submit-order-btn">Submit Order & Proof</button>
+            <button type="submit" class="btn btn-primary btn-block" id="submit-order-btn">Submit Order &amp; Proof</button>
           </div>
         </div>
       </div>
@@ -610,7 +689,6 @@ function openCheckoutModal() {
     });
   });
 
-  // Dropzone upload
   const dropzone = body.querySelector('#proof-dropzone');
   const fileInput = body.querySelector('#proof-file-input');
   const previewImg = body.querySelector('#proof-preview-img');
@@ -650,7 +728,7 @@ function openCheckoutModal() {
 
     const refVal = body.querySelector('#co-ref').value.trim();
     if (!StoreState.proofFile && !refVal) {
-      errBox.textContent = 'Please upload your payment screenshot (or enter your transaction reference code) to confirm payment.';
+      errBox.textContent = 'Please upload your payment screenshot (or enter a transaction reference) to confirm your order.';
       errBox.style.display = 'block';
       return;
     }
@@ -666,16 +744,16 @@ function openCheckoutModal() {
     fd.append('paymentRef', refVal);
     fd.append('displayCurrency', StoreState.currency);
     fd.append('items', JSON.stringify(StoreState.cart));
-    if (StoreState.proofFile) {
-      fd.append('proof', StoreState.proofFile);
-    }
+    if (StoreState.proofFile) fd.append('proof', StoreState.proofFile);
 
     submitBtn.disabled = true;
     submitBtn.textContent = 'Submitting order...';
 
     try {
       const res = await fetch('/api/orders', { method: 'POST', body: fd });
-      const data = await res.json();
+      const raw = await res.text();
+      let data = {};
+      try { data = JSON.parse(raw); } catch { throw new Error('Order could not be submitted right now.'); }
       if (!res.ok) throw new Error(data.error || 'Order failed.');
 
       StoreState.cart = [];
@@ -685,23 +763,22 @@ function openCheckoutModal() {
 
       body.innerHTML = `
         <div class="success-card">
-          <div class="success-icon">✓</div>
-          <h3 style="font-family:var(--font-display);font-size:26px;font-weight:500;margin:0 0 8px;">Order Received!</h3>
+          <div class="success-icon">&#10003;</div>
+          <h3 style="font-family:var(--font-display);font-size:26px;font-weight:500;margin:0 0 8px;">Order Received</h3>
           <p style="color:var(--ink-secondary);max-width:460px;margin:0 auto;">
-            Your payment proof has been sent to our verification queue. Save your Order ID below to track status anytime.
+            Your payment proof is in our verification queue. Save your Order ID below to check status anytime.
           </p>
           <div class="order-ref-pill">${esc(data.order.id)}</div>
           <p style="font-size:13.5px;color:var(--ink-secondary);margin:0 0 22px;">
-            Method: <strong>${esc(data.order.paymentMethod.toUpperCase())}</strong> ·
-            Total: <strong>${data.order.displayAmount.toLocaleString()} ${esc(data.order.displayCurrency)}</strong> ·
+            Total: <strong>${data.order.displayAmount.toLocaleString()} ${esc(data.order.displayCurrency)}</strong> &middot;
             Status: <span class="status-pill status-pending">Pending Verification</span>
           </p>
           <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:12px;">
             <a href="${data.whatsappUrl}" target="_blank" rel="noopener" class="btn btn-whatsapp">
-              Send Confirmation on WhatsApp
+              Confirm on WhatsApp
             </a>
-            <button type="button" class="btn btn-secondary" id="done-track-btn">Track This Order</button>
-            <button type="button" class="btn btn-secondary" data-close="checkout-modal">Back to Shop</button>
+            <button type="button" class="btn btn-secondary" id="done-track-btn">Track Order</button>
+            <button type="button" class="btn btn-secondary" data-close="checkout-modal">Continue Browsing</button>
           </div>
         </div>
       `;
@@ -757,7 +834,7 @@ async function handleTrackSubmit(e) {
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
           <div>
             <div style="font-family:var(--font-mono);font-size:16px;font-weight:700;">${esc(data.id)}</div>
-            <div style="font-size:12.5px;color:var(--ink-muted);">Hi ${esc(data.customerFirstName)} · Placed ${new Date(data.createdAt).toLocaleDateString()}</div>
+            <div style="font-size:12.5px;color:var(--ink-muted);">Hi ${esc(data.customerFirstName)} &middot; Placed ${new Date(data.createdAt).toLocaleDateString()}</div>
           </div>
           <span class="status-pill status-${esc(data.status)}">${esc(data.status)}</span>
         </div>
@@ -770,14 +847,14 @@ async function handleTrackSubmit(e) {
         }
 
         <div style="font-size:13.5px;margin-top:10px;">
-          <strong>Items:</strong> ${data.items.map((i) => `${i.qty}× ${esc(i.name)} (${esc(i.variant)})`).join(', ')}
+          <strong>Items:</strong> ${data.items.map((i) => `${i.qty}&times; ${esc(i.name)} (${esc(i.variant)})`).join(', ')}
         </div>
         <div style="font-size:13.5px;margin-top:4px;">
-          <strong>Payment:</strong> ${esc(data.paymentMethod.toUpperCase())} · ${data.displayAmount.toLocaleString()} ${esc(data.displayCurrency)}
-          ${data.paymentRef ? ` · Ref: <code>${esc(data.paymentRef)}</code>` : ''}
+          <strong>Total:</strong> ${data.displayAmount.toLocaleString()} ${esc(data.displayCurrency)}
+          ${data.paymentRef ? ` &middot; Ref: <code>${esc(data.paymentRef)}</code>` : ''}
         </div>
-        ${data.adminNote ? `<div style="margin-top:10px;padding:10px 12px;background:var(--surface);border-radius:var(--radius-sm);font-size:13px;border:1px solid var(--border);"><strong>Store Note:</strong> ${esc(data.adminNote)}</div>` : ''}
-        <a href="${getWhatsAppHref(`Hi ${StoreState.config?.brandName}, checking on my order ${data.id}.`)}" target="_blank" rel="noopener" class="btn btn-whatsapp btn-sm" style="margin-top:14px;">Ask About ${esc(data.id)} on WhatsApp</a>
+        ${data.adminNote ? `<div style="margin-top:10px;padding:10px 12px;background:var(--surface);border-radius:var(--radius-sm);font-size:13px;border:1px solid var(--border);"><strong>Note:</strong> ${esc(data.adminNote)}</div>` : ''}
+        <a href="${getWhatsAppHref(`Hi ${StoreState.config?.brandName}, checking on my order ${data.id}.`)}" target="_blank" rel="noopener" class="btn btn-whatsapp btn-sm" style="margin-top:14px;">Ask on WhatsApp</a>
       </div>
     `;
   } catch (err) {
@@ -786,7 +863,7 @@ async function handleTrackSubmit(e) {
 }
 
 // ============================================================
-// FREE AI CUSTOMER SERVICE CHAT WIDGET
+// FREE AI CONCIERGE WIDGET
 // ============================================================
 
 function formatChatText(raw) {
@@ -808,7 +885,7 @@ function appendChatMessage(role, text, whatsappUrl) {
     link.className = 'btn btn-whatsapp btn-sm';
     link.style.marginTop = '8px';
     link.style.display = 'inline-flex';
-    link.textContent = 'Open WhatsApp Chat';
+    link.textContent = 'Open WhatsApp';
     div.appendChild(document.createElement('br'));
     div.appendChild(link);
   }
@@ -824,12 +901,10 @@ function toggleChat(forceOpen) {
     StoreState.chatInitialized = true;
     appendChatMessage(
       'bot',
-      `Hi! I'm **${StoreState.config?.brandName || 'Qalam Studio'}**'s free AI assistant. Ask me about t-shirts, 2027 calendars, bracelets, preorder dates, **Ooredoo Money / Fawran / M-Pesa** payment steps — or paste an Order ID like \`QLM-1041\` to track it!`
+      `Welcome to **${StoreState.config?.brandName || 'Ahadi Collections'}**. Ask me about sizing, pieces & prices, preorder dates, how to pay, or paste an Order ID to track it.`
     );
   }
-  if (shouldOpen) {
-    setTimeout(() => document.getElementById('chat-input')?.focus(), 120);
-  }
+  if (shouldOpen) setTimeout(() => document.getElementById('chat-input')?.focus(), 120);
 }
 
 async function sendChatQuestion(question) {
@@ -837,14 +912,13 @@ async function sendChatQuestion(question) {
   if (!q) return;
   appendChatMessage('user', q);
   StoreState.chatHistory.push({ role: 'user', text: q });
-
   const input = document.getElementById('chat-input');
   if (input) input.value = '';
 
+  const box = document.getElementById('chat-messages');
   const thinking = document.createElement('div');
   thinking.className = 'chat-msg bot';
   thinking.textContent = 'Typing...';
-  const box = document.getElementById('chat-messages');
   box.appendChild(thinking);
   box.scrollTop = box.scrollHeight;
 
@@ -852,25 +926,19 @@ async function sendChatQuestion(question) {
     const res = await fetch('/api/chat', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        message: q,
-        history: StoreState.chatHistory,
-        currency: StoreState.currency,
-      }),
+      body: JSON.stringify({ message: q, history: StoreState.chatHistory, currency: StoreState.currency }),
     });
-    const data = await res.json();
+    const raw = await res.text();
+    let data = {};
+    try { data = JSON.parse(raw); } catch { throw new Error('proxy'); }
     thinking.remove();
-    appendChatMessage('bot', data.reply || 'Sorry, I missed that. Try messaging us on WhatsApp!', data.whatsappUrl);
+    appendChatMessage('bot', data.reply || 'Reach out on WhatsApp anytime!', data.whatsappUrl);
     StoreState.chatHistory.push({ role: 'assistant', text: data.reply || '' });
   } catch {
     thinking.remove();
-    appendChatMessage('bot', 'Connection issue — please tap the WhatsApp button to reach us directly!', getWhatsAppHref());
+    appendChatMessage('bot', 'Connection issue — tap below to reach our concierge on WhatsApp.', getWhatsAppHref());
   }
 }
-
-// ============================================================
-// DATA LOADERS & INIT
-// ============================================================
 
 async function loadConfig() {
   const res = await fetch('/api/config');
@@ -878,22 +946,14 @@ async function loadConfig() {
   applyConfigToDOM();
 }
 
-function updateHeroBundleCaption() {
-  const el = document.getElementById('hero-bundle-sub');
-  if (!el) return;
-  const bundle = StoreState.products.find((p) => p.category === 'Sets');
-  const savingsQar = bundle && bundle.compareAtQar ? Math.max(0, bundle.compareAtQar - bundle.priceQar) : 55;
-  el.textContent = savingsQar > 0
-    ? `Save ${formatPrice(savingsQar)} · Open for preorder`
-    : 'Open for preorder';
-}
-
 async function loadProducts() {
   const res = await fetch('/api/products');
   StoreState.products = await res.json();
+  renderCategoryTiles();
   renderCategoryFilters();
   renderProductGrid();
-  updateHeroBundleCaption();
+  renderSignaturePieces();
+  updateDynamicPriceLabels();
 }
 
 window.StoreApp = {
@@ -912,20 +972,18 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   try {
     await Promise.all([loadConfig(), loadProducts()]);
-  } catch (err) {
+  } catch {
     showToast('Could not load store data.');
   }
 
-  // Currency switcher
   document.getElementById('currency-select').addEventListener('change', (e) => {
     StoreState.currency = e.target.value;
     renderProductGrid();
-    renderPaymentInfoCards();
-    updateHeroBundleCaption();
+    renderSignaturePieces();
+    updateDynamicPriceLabels();
     if (document.getElementById('cart-drawer').classList.contains('open')) renderCartDrawer();
   });
 
-  // Filters & search
   document.getElementById('availability-filter').addEventListener('change', (e) => {
     StoreState.availabilityFilter = e.target.value;
     renderProductGrid();
@@ -935,20 +993,38 @@ document.addEventListener('DOMContentLoaded', async () => {
     renderProductGrid();
   });
 
-  // Navigation & CTA buttons
   document.getElementById('open-cart-btn').addEventListener('click', openCartDrawer);
   document.getElementById('open-track-nav').addEventListener('click', () => openOverlay('track-modal'));
   document.getElementById('footer-track-btn').addEventListener('click', () => openOverlay('track-modal'));
-  document.getElementById('how-wa-btn').addEventListener('click', () => window.open(getWhatsAppHref(`Hi ${StoreState.config?.brandName}, I have a question about paying for my order.`), '_blank'));
+  document.getElementById('how-wa-btn').addEventListener('click', () => window.open(getWhatsAppHref(`Hi ${StoreState.config?.brandName}, I have a question about ordering.`), '_blank'));
   document.getElementById('footer-ai-btn').addEventListener('click', () => toggleChat(true));
-  document.getElementById('hero-quick-bundle').addEventListener('click', () => {
+
+  const openBundle = () => {
     const bundle = StoreState.products.find((p) => p.category === 'Sets') || StoreState.products[0];
     if (bundle) openProductDetail(bundle.id);
+  };
+  document.getElementById('hero-quick-bundle')?.addEventListener('click', openBundle);
+  document.getElementById('bento-bundle-btn')?.addEventListener('click', openBundle);
+
+  document.getElementById('hero-chip-calendar')?.addEventListener('click', () => {
+    const p = StoreState.products.find((x) => x.id === 'prod-calendar-2027' || x.category === 'Calendars');
+    if (p) openProductDetail(p.id);
+  });
+  document.getElementById('hero-chip-bracelet')?.addEventListener('click', () => {
+    const p = StoreState.products.find((x) => x.id === 'prod-bracelets-trio' || /bracelet/i.test(x.name));
+    if (p) openProductDetail(p.id);
+  });
+
+  document.querySelectorAll('[data-bento-cat]').forEach((btn) => {
+    btn.addEventListener('click', () => selectCategoryAndScroll(btn.dataset.bentoCat));
+  });
+  document.getElementById('view-all-cats-link')?.addEventListener('click', (e) => {
+    e.preventDefault();
+    selectCategoryAndScroll('All');
   });
 
   document.getElementById('track-form').addEventListener('submit', handleTrackSubmit);
 
-  // AI chat widget events
   document.getElementById('toggle-chat-btn').addEventListener('click', () => toggleChat());
   document.getElementById('close-chat-btn').addEventListener('click', () => toggleChat(false));
   document.getElementById('chat-form').addEventListener('submit', (e) => {
@@ -959,13 +1035,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     chip.addEventListener('click', () => sendChatQuestion(chip.dataset.q));
   });
 
-  // Global modal close handlers
   document.addEventListener('click', (e) => {
     const closeTarget = e.target.closest('[data-close]')?.dataset?.close;
     if (closeTarget) closeOverlay(closeTarget);
-    if (e.target.classList?.contains('overlay')) {
-      closeOverlay(e.target.id);
-    }
+    if (e.target.classList?.contains('overlay')) closeOverlay(e.target.id);
   });
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {

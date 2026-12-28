@@ -3,33 +3,32 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Qalam Studio — Branded Merch & Preorder Store</title>
-  <meta name="description" content="Shop branded heavyweight t-shirts, 2027 oak-base calendars, woven cord bracelets, and collector sets. Reserve preorders and pay manually via Ooredoo Money, Fawran, or M-Pesa with screenshot proof." />
+  <title>Ahadi Collections — Official Branded Merch & Preorders</title>
+  <meta name="description" content="Ahadi Collections offers limited-run heavyweight apparel, 2027 oak-base desk calendars, woven cord bracelets, canvas totes, and collector sets." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
-  <!-- Announcement Bar -->
+  <!-- Quiet Minimal Announcement Bar (no redundant payment clutter) -->
   <div id="announcement-bar" class="announcement-bar">
-    Preorder Drop 01 is now open — pay manually via Ooredoo Money, Fawran, or M-Pesa.
+    Drop 01 · Preorders Now Open
   </div>
 
-  <!-- Sticky Header -->
+  <!-- Luxury Centered-Wordmark Sticky Header -->
   <header class="site-header">
-    <div class="container header-inner">
-      <a href="#top" class="brand-mark" id="brand-logo-link">
-        <span class="brand-emblem" id="brand-emblem">Q</span>
-        <span id="brand-name-header">Qalam Studio</span>
-      </a>
-
+    <div class="container header-grid">
       <nav class="nav-links" aria-label="Main navigation">
-        <a href="#shop" class="nav-link">Shop</a>
-        <a href="#how-it-works" class="nav-link">How to Pay</a>
-        <button type="button" class="nav-link" id="open-track-nav">Track Order</button>
-        <button type="button" class="nav-link" id="open-admin-nav">Admin</button>
+        <a href="#collection" class="nav-link">Collection</a>
+        <a href="#categories" class="nav-link">Categories</a>
+        <a href="#editorial" class="nav-link">Lookbook</a>
+        <button type="button" class="nav-link" id="open-track-nav">Track</button>
       </nav>
+
+      <a href="#top" class="brand-wordmark" id="brand-logo-link">
+        <span id="brand-name-header">Ahadi Collections</span>
+      </a>
 
       <div class="header-actions">
         <label for="currency-select" class="sr-only">Currency</label>
@@ -39,13 +38,14 @@
           <option value="USD">USD</option>
         </select>
 
-        <button type="button" class="icon-btn cart-btn" id="open-cart-btn" aria-label="Open shopping bag">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <button type="button" class="nav-link header-admin-link" id="open-admin-nav">Admin</button>
+
+        <button type="button" class="bag-trigger" id="open-cart-btn" aria-label="Open shopping bag">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path>
             <path d="M3 6h18"></path>
             <path d="M16 10a4 4 0 0 1-8 0"></path>
           </svg>
-          <span>Bag</span>
           <span class="cart-count" id="cart-count">0</span>
         </button>
       </div>
@@ -53,70 +53,120 @@
   </header>
 
   <main id="top">
-    <!-- Hero Section -->
-    <section class="hero">
-      <div class="container hero-grid">
-        <div>
-          <p class="hero-kicker">Official Branded Merch · Drop 01</p>
-          <h1 class="hero-title" id="hero-title">Branded essentials, ready to wear & preorder.</h1>
-          <p class="hero-copy" id="hero-tagline">
-            Heavyweight organic tees, 2027 oak-base desk calendars, hand-braided bracelets, and gift sets.
-            Reserve yours today and confirm payment directly with an Ooredoo Money, Fawran, or M-Pesa screenshot.
-          </p>
-          <div class="hero-cta-row">
-            <a href="#shop" class="btn btn-primary">Shop the Collection</a>
-            <a href="#how-it-works" class="btn btn-secondary">How Payment Works</a>
-          </div>
-          <div class="hero-meta-strip">
-            <div class="hero-meta-item">
-              <strong>Manual Verification</strong>
-              Ooredoo Money · Fawran · M-Pesa
-            </div>
-            <div class="hero-meta-item">
-              <strong>Stock & Preorder</strong>
-              Reserve limited drop batches
-            </div>
-            <div class="hero-meta-item">
-              <strong>Direct Support</strong>
-              WhatsApp & free AI assistant
+    <!-- Full-Width Editorial Hero (AERIS x NovaTrend inspired, warm alabaster + pine palette) -->
+    <section class="hero-showcase">
+      <div class="container">
+        <div class="hero-card">
+          <div class="hero-copy-col">
+            <p class="hero-kicker">DROP 01 · LIMITED RELEASE</p>
+            <h1 class="hero-masthead" id="hero-title">Ahadi Collections</h1>
+            <p class="hero-sub" id="hero-tagline">
+              Considered garments, stationery, and everyday pieces — crafted in limited runs.
+            </p>
+            <div class="hero-cta-row">
+              <a href="#collection" class="btn btn-primary">Shop Collection</a>
+              <button type="button" class="btn btn-secondary" id="hero-quick-bundle">Explore the Set</button>
             </div>
           </div>
-        </div>
 
-        <div class="hero-visual">
-          <img src="/images/hero-merch.jpg" alt="Curated flat-lay of branded t-shirts, 2027 desk calendar, woven bracelets, and canvas tote bag" />
-          <div class="hero-caption-card">
-            <div>
-              <div class="hero-caption-title">Drop 01 Complete Collector Set</div>
-              <div class="hero-caption-sub" id="hero-bundle-sub">Save 55 QAR · Open for preorder</div>
-            </div>
-            <button type="button" class="btn btn-primary btn-sm" id="hero-quick-bundle">View Set</button>
+          <div class="hero-visual-col">
+            <img src="/images/hero-merch.jpg" alt="Ahadi Collections flat-lay featuring heavyweight t-shirts, 2027 desk calendar, woven bracelets, and canvas tote" class="hero-main-img" />
+
+            <!-- Tasteful floating product callouts inspired by reference -->
+            <button type="button" class="hero-float-chip chip-top-right" id="hero-chip-calendar" aria-label="View 2027 Desk Calendar">
+              <img src="/images/calendar-2027.jpg" alt="" />
+              <div>
+                <strong>2027 Calendar</strong>
+                <span id="hero-chip-cal-price">75 QAR</span>
+              </div>
+            </button>
+
+            <button type="button" class="hero-float-chip chip-bottom-left" id="hero-chip-bracelet" aria-label="View Woven Cord Bracelet Trio">
+              <img src="/images/bracelets.jpg" alt="" />
+              <div>
+                <strong>Bracelet Trio</strong>
+                <span id="hero-chip-brac-price">65 QAR</span>
+              </div>
+            </button>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Product Catalog -->
-    <section id="shop" class="section">
-      <div class="container">
-        <div class="section-header">
+    <!-- 4-Column Refined Brand Promise Strip (Zero delivery fee / Zero payment clutter) -->
+    <section class="promise-strip">
+      <div class="container promise-grid">
+        <div class="promise-item">
+          <span class="promise-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2l3 7h7l-5.5 4 2 7L12 16l-6.5 4 2-7L2 9h7l3-7z"/></svg>
+          </span>
           <div>
-            <h2 class="section-title">Merch Catalog</h2>
-            <p class="section-sub">Switch between ready-to-ship stock and open preorder batches.</p>
+            <strong>Limited Batch Craft</strong>
+            <span>240gsm cotton &amp; solid oak finishes</span>
+          </div>
+        </div>
+        <div class="promise-item">
+          <span class="promise-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/></svg>
+          </span>
+          <div>
+            <strong>Stock &amp; Preorders</strong>
+            <span>Reserve pieces before batches close</span>
+          </div>
+        </div>
+        <div class="promise-item">
+          <span class="promise-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+          </span>
+          <div>
+            <strong>7-Day Exchanges</strong>
+            <span>Unworn size swaps, subject to stock</span>
+          </div>
+        </div>
+        <div class="promise-item">
+          <span class="promise-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          </span>
+          <div>
+            <strong>Direct Concierge</strong>
+            <span>WhatsApp &amp; instant AI support</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Shop by Categories Row (NovaTrend inspired) -->
+    <section id="categories" class="section">
+      <div class="container">
+        <div class="section-head-row">
+          <h2 class="section-title-upper">Shop by Category</h2>
+          <a href="#collection" class="section-link-arrow" id="view-all-cats-link">View All Pieces &rarr;</a>
+        </div>
+        <div class="category-tiles" id="category-tiles">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Collection Grid (AERIS inspired minimal underline tabs + gallery cards) -->
+    <section id="collection" class="section section-tight-top">
+      <div class="container">
+        <div class="collection-center-head">
+          <h2 class="section-title-upper">The Collection</h2>
+          <div class="underline-tabs" id="category-filters" role="tablist" aria-label="Filter collection by category">
+            <!-- Populated dynamically -->
           </div>
         </div>
 
-        <div class="filter-toolbar">
-          <div class="filter-pills" id="category-filters" role="tablist" aria-label="Product categories">
-            <!-- Populated dynamically -->
-          </div>
+        <div class="collection-utility-bar">
+          <span class="result-count" id="result-count">6 pieces</span>
           <div class="filter-right">
-            <select id="availability-filter" class="currency-select" aria-label="Filter availability">
-              <option value="all">All Availability</option>
+            <select id="availability-filter" class="minimal-select" aria-label="Filter availability">
+              <option value="all">All Releases</option>
               <option value="in_stock">In Stock</option>
-              <option value="preorder">Preorder Only</option>
+              <option value="preorder">Preorder</option>
             </select>
-            <input type="search" id="catalog-search" class="search-input" placeholder="Search tees, calendars..." aria-label="Search merch" />
+            <input type="search" id="catalog-search" class="minimal-search" placeholder="Search collection..." aria-label="Search merch" />
           </div>
         </div>
 
@@ -126,73 +176,140 @@
       </div>
     </section>
 
-    <!-- How Payment Works -->
+    <!-- Asymmetric Editorial Lookbook Bento Grid (AERIS inspired) -->
+    <section id="editorial" class="section section-subtle">
+      <div class="container">
+        <div class="section-head-row">
+          <h2 class="section-title-upper">Drop 01 Lookbook</h2>
+          <span class="muted-eyebrow">CURATED ESSENTIALS</span>
+        </div>
+
+        <div class="editorial-bento">
+          <button type="button" class="bento-tile bento-tall" data-bento-cat="Apparel">
+            <img src="/images/tshirt-olive.jpg" alt="Heavyweight Forest Cotton Tee" />
+            <div class="bento-overlay">
+              <span class="bento-tag">APPAREL</span>
+              <h3>Heavyweight<br>Cotton Tees</h3>
+              <span class="bento-cta">Explore &rarr;</span>
+            </div>
+          </button>
+
+          <button type="button" class="bento-tile" data-bento-cat="Calendars">
+            <img src="/images/calendar-2027.jpg" alt="2027 Oak-Base Desk Calendar" />
+            <div class="bento-overlay">
+              <span class="bento-tag">STATIONERY</span>
+              <h3>2027 Desk Edition</h3>
+              <span class="bento-cta">Explore &rarr;</span>
+            </div>
+          </button>
+
+          <button type="button" class="bento-tile" data-bento-cat="Accessories">
+            <img src="/images/tote-canvas.jpg" alt="Emblem Heavy Canvas Tote" />
+            <div class="bento-overlay">
+              <span class="bento-tag">ACCESSORIES</span>
+              <h3>Totes &amp; Bracelets</h3>
+              <span class="bento-cta">Explore &rarr;</span>
+            </div>
+          </button>
+
+          <div class="bento-tile bento-wide bento-pine">
+            <img src="/images/hero-merch.jpg" alt="Drop 01 Complete Collector Set" />
+            <div class="bento-wide-content">
+              <span class="bento-tag">LIMITED COLLECTOR BOX</span>
+              <h3>The Complete Drop 01 Set</h3>
+              <p id="hero-bundle-sub">Save 55 QAR · Open for preorder</p>
+              <button type="button" class="btn btn-ivory btn-sm" id="bento-bundle-btn">Reserve the Set</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Featured Picks (NovaTrend horizontal card style) -->
+    <section class="section">
+      <div class="container">
+        <div class="section-head-row">
+          <h2 class="section-title-upper">Signature Pieces</h2>
+          <a href="#collection" class="section-link-arrow">Shop Full Drop &rarr;</a>
+        </div>
+        <div class="signature-grid" id="signature-grid">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Quiet 3-Step Ordering Guide (No redundant payment cards or fee lines) -->
     <section id="how-it-works" class="section section-subtle">
       <div class="container">
-        <div class="section-header">
+        <div class="ordering-quiet-wrap">
           <div>
-            <h2 class="section-title">Simple Manual Checkout</h2>
-            <p class="section-sub">No card gateway needed — send directly from your mobile wallet and attach your screenshot.</p>
+            <p class="hero-kicker">HOW TO ORDER</p>
+            <h2 class="section-title-serif">Reserved with care,<br>confirmed in minutes.</h2>
+            <p class="ordering-note">
+              Delivery details are arranged directly with you once your order is confirmed. Have a question about sizing or custom bulk sets?
+            </p>
+            <button type="button" class="btn btn-whatsapp btn-sm" id="how-wa-btn">Chat on WhatsApp</button>
           </div>
-          <button type="button" class="btn btn-whatsapp btn-sm" id="how-wa-btn">Questions? Chat on WhatsApp</button>
-        </div>
-
-        <div class="steps-grid">
-          <div class="step-card">
-            <div class="step-num">STEP 01</div>
-            <h3 class="step-title">Reserve Your Merch</h3>
-            <p class="step-copy">Pick your sizes, variants, or preorder bundles. Fill in your delivery details so we can prepare your order right away.</p>
+          <div class="quiet-steps">
+            <div class="quiet-step">
+              <span class="quiet-num">01</span>
+              <div>
+                <h3>Select Your Pieces</h3>
+                <p>Pick sizes, variants, or collector bundles and add them to your bag.</p>
+              </div>
+            </div>
+            <div class="quiet-step">
+              <span class="quiet-num">02</span>
+              <div>
+                <h3>Complete Transfer at Checkout</h3>
+                <p>View our transfer details cleanly inside checkout — no card gateway required.</p>
+              </div>
+            </div>
+            <div class="quiet-step">
+              <span class="quiet-num">03</span>
+              <div>
+                <h3>Upload Screenshot Proof</h3>
+                <p>Attach your receipt screenshot and track live confirmation status anytime.</p>
+              </div>
+            </div>
           </div>
-          <div class="step-card">
-            <div class="step-num">STEP 02</div>
-            <h3 class="step-title">Pay via Mobile Money</h3>
-            <p class="step-copy">Copy our exact Ooredoo Money number, Fawran alias, or M-Pesa Paybill shown at checkout and send the order total.</p>
-          </div>
-          <div class="step-card">
-            <div class="step-num">STEP 03</div>
-            <h3 class="step-title">Upload Screenshot Proof</h3>
-            <p class="step-copy">Attach your payment screenshot to submit your order. Our team verifies it inside the backend and updates your Order ID status.</p>
-          </div>
-        </div>
-
-        <div class="payment-methods-row" id="payment-info-cards">
-          <!-- Populated dynamically from /api/config -->
         </div>
       </div>
     </section>
   </main>
 
-  <!-- Footer -->
+  <!-- Refined Luxury Footer (No redundant payment badges) -->
   <footer class="site-footer">
     <div class="container">
       <div class="footer-grid">
         <div>
-          <h3 class="footer-brand" id="footer-brand-name">Qalam Studio</h3>
-          <p class="footer-copy" id="footer-tagline">Crafted branded essentials — made to be worn, gifted, and kept.</p>
-          <a href="#" target="_blank" rel="noopener" class="btn btn-whatsapp btn-sm" id="footer-wa-link">Message Us on WhatsApp</a>
+          <h3 class="footer-brand" id="footer-brand-name">Ahadi Collections</h3>
+          <p class="footer-copy" id="footer-tagline">Considered garments, stationery, and everyday pieces — crafted in limited runs.</p>
+          <a href="#" target="_blank" rel="noopener" class="btn btn-whatsapp btn-sm" id="footer-wa-link">WhatsApp Concierge</a>
         </div>
         <div>
-          <h4 class="footer-heading">Store</h4>
+          <h4 class="footer-heading">Explore</h4>
           <ul class="footer-links">
-            <li><a href="#shop">All Merch</a></li>
-            <li><a href="#how-it-works">Payment Instructions</a></li>
+            <li><a href="#collection">The Collection</a></li>
+            <li><a href="#categories">Shop by Category</a></li>
+            <li><a href="#editorial">Drop 01 Lookbook</a></li>
             <li><button type="button" id="footer-track-btn">Track My Order</button></li>
-            <li><button type="button" id="footer-ai-btn">Ask AI Support</button></li>
           </ul>
         </div>
         <div>
-          <h4 class="footer-heading">Contact & Owner</h4>
+          <h4 class="footer-heading">Client Care</h4>
           <ul class="footer-links">
             <li id="footer-location">Doha, Qatar</li>
-            <li id="footer-email">hello@qalamstudio.example</li>
+            <li id="footer-email">hello@ahadicollections.example</li>
             <li id="footer-wa-display">+974 3387 9935</li>
-            <li><button type="button" id="footer-admin-btn">Admin Backend Portal →</button></li>
+            <li><button type="button" id="footer-ai-btn">AI Concierge</button></li>
+            <li><button type="button" id="footer-admin-btn">Admin Portal &rarr;</button></li>
           </ul>
         </div>
       </div>
       <div class="footer-bottom">
-        <span id="footer-copyright">© 2026 Qalam Studio. All rights reserved.</span>
-        <span>Accepting Ooredoo Money · Fawran · M-Pesa (manual screenshot confirmation)</span>
+        <span id="footer-copyright">&copy; 2026 Ahadi Collections. All rights reserved.</span>
+        <span>Limited Edition · Doha &amp; Beyond</span>
       </div>
     </div>
   </footer>
@@ -225,12 +342,12 @@
   </div>
 
   <!-- =================================================================
-       CHECKOUT & PROOF OF PAYMENT MODAL
+       CHECKOUT & PROOF OF PAYMENT MODAL (Single clean place for payment details)
        ================================================================= -->
   <div class="overlay" id="checkout-modal" role="dialog" aria-modal="true" aria-labelledby="checkout-modal-title">
     <div class="modal-panel modal-lg">
       <div class="panel-header">
-        <h2 class="panel-title" id="checkout-modal-title">Checkout & Confirm Payment</h2>
+        <h2 class="panel-title" id="checkout-modal-title">Checkout &amp; Confirmation</h2>
         <button type="button" class="close-btn" data-close="checkout-modal" aria-label="Close checkout">&times;</button>
       </div>
       <div class="panel-body" id="checkout-modal-body"></div>
@@ -248,11 +365,11 @@
       </div>
       <div class="panel-body">
         <p style="margin-top:0;color:var(--ink-secondary);font-size:14px;">
-          Enter your Order ID (for example <code>QLM-1041</code> or <code>QLM-1040</code>) or your phone number to check live payment verification and shipping status.
+          Enter your Order ID (e.g. <code>AHC-1042</code> or <code>QLM-1041</code>) or phone number to view live confirmation status.
         </p>
         <form id="track-form" style="display:flex;gap:10px;margin-bottom:18px;">
-          <input type="text" id="track-input" class="form-control" placeholder="e.g. QLM-1041" required />
-          <button type="submit" class="btn btn-primary">Check Status</button>
+          <input type="text" id="track-input" class="form-control" placeholder="Order ID or phone number" required />
+          <button type="submit" class="btn btn-primary">Check</button>
         </form>
         <div id="track-result"></div>
       </div>
@@ -266,7 +383,7 @@
     <div class="modal-panel modal-xl">
       <div class="panel-header">
         <div>
-          <h2 class="panel-title" id="admin-modal-title">Store Admin Backend</h2>
+          <h2 class="panel-title" id="admin-modal-title">Ahadi Collections · Admin</h2>
         </div>
         <div style="display:flex;align-items:center;gap:10px;">
           <button type="button" class="btn btn-secondary btn-sm" id="admin-logout-btn" style="display:none;">Lock / Log Out</button>
@@ -274,16 +391,16 @@
         </div>
       </div>
       <div id="admin-tabs-bar" class="admin-tabs" style="display:none;">
-        <button type="button" class="admin-tab active" data-tab="orders">Orders & Proofs</button>
+        <button type="button" class="admin-tab active" data-tab="orders">Orders &amp; Proofs</button>
         <button type="button" class="admin-tab" data-tab="products">Products (Add / Remove)</button>
-        <button type="button" class="admin-tab" data-tab="settings">Brand, Payment & AI Settings</button>
+        <button type="button" class="admin-tab" data-tab="settings">Brand, Payment &amp; AI Settings</button>
       </div>
       <div class="panel-body" id="admin-modal-body"></div>
     </div>
   </div>
 
   <!-- =================================================================
-       ADMIN ORDER INSPECT MODAL (Proof Screenshot Lightbox)
+       ADMIN ORDER INSPECT MODAL
        ================================================================= -->
   <div class="overlay" id="order-inspect-modal" role="dialog" aria-modal="true" aria-label="Inspect order and payment proof">
     <div class="modal-panel modal-lg">
@@ -296,38 +413,38 @@
   </div>
 
   <!-- =================================================================
-       FLOATING WHATSAPP + FREE AI CUSTOMER SERVICE
+       FLOATING WHATSAPP + FREE AI CONCIERGE
        ================================================================= -->
   <div class="chat-widget" id="ai-chat-widget" aria-label="AI customer service chat">
     <div class="chat-header">
       <div>
-        <div class="chat-header-title">Live AI Support <span id="ai-mode-label" style="font-weight:400;opacity:.85;font-size:11.5px;">· Free</span></div>
-        <div class="chat-header-sub">Stock, preorders, payments & order status</div>
+        <div class="chat-header-title">AI Concierge <span id="ai-mode-label" style="font-weight:400;opacity:.85;font-size:11.5px;">· Free</span></div>
+        <div class="chat-header-sub">Sizing, stock, preorders &amp; tracking</div>
       </div>
       <button type="button" class="close-btn" id="close-chat-btn" aria-label="Close chat" style="background:rgba(255,255,255,0.16);border-color:transparent;color:#fff;">&times;</button>
     </div>
     <div class="chat-messages" id="chat-messages"></div>
     <div class="chat-chips" id="chat-chips">
-      <button type="button" class="chat-chip" data-q="How do I pay?">How do I pay?</button>
+      <button type="button" class="chat-chip" data-q="How do I pay?">How to pay</button>
       <button type="button" class="chat-chip" data-q="Preorder timeline">Preorder dates</button>
-      <button type="button" class="chat-chip" data-q="Show all products">Products & prices</button>
+      <button type="button" class="chat-chip" data-q="Show all products">Pieces &amp; prices</button>
       <button type="button" class="chat-chip" data-q="Track my order">Track order</button>
     </div>
     <form class="chat-form" id="chat-form">
-      <input type="text" id="chat-input" placeholder="Ask a question or paste QLM-ID..." autocomplete="off" />
+      <input type="text" id="chat-input" placeholder="Ask a question or paste Order ID..." autocomplete="off" />
       <button type="submit" class="btn btn-primary btn-sm">Send</button>
     </form>
   </div>
 
   <div class="floating-dock">
-    <button type="button" class="fab-btn fab-ai" id="toggle-chat-btn" aria-label="Open free AI customer support">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <button type="button" class="fab-btn fab-ai" id="toggle-chat-btn" aria-label="Open AI concierge">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
       </svg>
-      <span class="fab-label">AI Support</span>
+      <span class="fab-label">AI Help</span>
     </button>
     <a href="#" target="_blank" rel="noopener" class="fab-btn fab-wa" id="floating-wa-btn" aria-label="Chat on WhatsApp">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
       </svg>
       <span class="fab-label">WhatsApp</span>

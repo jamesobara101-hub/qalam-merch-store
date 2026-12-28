@@ -40,10 +40,10 @@ function buildLocalReply({ message, currency, db }) {
     `Hi ${settings.brandName}, I have a question from your merch store: "${message}"`
   )}`;
 
-  // 1. Check for Order Tracking ID (e.g. QLM-1041)
-  const idMatch = q.match(/qlm[- ]?(\d{3,6})/i);
+  // 1. Check for Order Tracking ID (e.g. AHC-1041 or QLM-1041)
+  const idMatch = q.match(/(ahc|qlm)[- ]?(\d{3,6})/i);
   if (idMatch) {
-    const targetId = `QLM-${idMatch[1]}`;
+    const targetId = `${idMatch[1].toUpperCase()}-${idMatch[2]}`;
     const found = orders.find((o) => o.id.toUpperCase() === targetId);
     if (found) {
       const statusLabels = {
@@ -128,11 +128,11 @@ function buildLocalReply({ message, currency, db }) {
 
   // 6. Delivery / shipping / preorder timeline
   if (/(ship|deliver|shipping|delivery|preorder|pre-order|when|long|days|fee|free|pickup)/.test(q)) {
-    const fee = settings.deliveryFeeQar > 0
-      ? `${formatMoney(settings.deliveryFeeQar, activeCurrency, rates)} (free over ${formatMoney(settings.freeDeliveryThresholdQar, activeCurrency, rates)})`
-      : 'Free delivery on all orders';
+    const feeLine = settings.deliveryFeeQar > 0
+      ? `${formatMoney(settings.deliveryFeeQar, activeCurrency, rates)}${settings.freeDeliveryThresholdQar > 0 ? ` (free over ${formatMoney(settings.freeDeliveryThresholdQar, activeCurrency, rates)})` : ''}`
+      : 'To be confirmed & coordinated directly after your order is placed.';
     return {
-      reply: `${settings.preorderNote}\n\n• **Delivery fee:** ${fee}\n• **Verification time:** Screenshots are typically confirmed within 1–3 hours during business hours.\n• Need urgent pickup in ${settings.location}? Message us on WhatsApp after ordering!`,
+      reply: `${settings.preorderNote}\n\n• **Delivery:** ${feeLine}\n• **Verification time:** Screenshots are typically confirmed within 1–3 hours during business hours.\n• Need pickup in ${settings.location}? Message us on WhatsApp after ordering!`,
       suggestedActions: ['How do I pay?', 'Check T-shirt stock', 'Talk on WhatsApp'],
       whatsappUrl,
       source: 'smart_local',
@@ -199,7 +199,7 @@ function buildLocalReply({ message, currency, db }) {
 
   // Fallback
   return {
-    reply: `I want to make sure I give you the right answer! I can help with:\n• **Product prices & stock** (t-shirts, 2027 calendar, bracelets, totes, sets)\n• **Manual payment steps** (Ooredoo Money, Fawran, M-Pesa)\n• **Live order tracking** (paste an ID like \`QLM-1041\`)\n• **Bulk custom branding & shipping**\n\nOr tap below to chat directly with a human on WhatsApp.`,
+    reply: `I can help with:\n• **Pieces & pricing** (tees, 2027 calendar, bracelets, totes, sets)\n• **Preorder timelines & sizing**\n• **Checkout & payment instructions**\n• **Order tracking** (paste an ID like \`QLM-1041\`)\n\nOr tap below to speak directly with us on WhatsApp.`,
     suggestedActions: ['Show all products', 'How do I pay?', 'Track my order', 'Talk on WhatsApp'],
     whatsappUrl,
     source: 'smart_local',
@@ -228,7 +228,7 @@ async function generateSupportReply({ message, history, currency, db }) {
       db.settings.aiSystemNote || '',
       `Currency shown to customer: ${activeCurrency}.`,
       `Catalog:\n${catalogSummary}`,
-      `Delivery: ${db.settings.deliveryFeeQar} QAR (free over ${db.settings.freeDeliveryThresholdQar} QAR). ${db.settings.preorderNote}`,
+      `Delivery: ${db.settings.deliveryFeeQar > 0 ? `${db.settings.deliveryFeeQar} QAR` : 'Delivery details and fee coordinated directly after order confirmation.'} ${db.settings.preorderNote}`,
       `Manual Payment Methods (no gateway integration, customer uploads payment screenshot at checkout):`,
       p.ooredoo?.enabled ? `- Ooredoo Money: ${p.ooredoo.walletNumber} (${p.ooredoo.accountName})` : '',
       p.fawran?.enabled ? `- Fawran: Alias ${p.fawran.alias} / ${p.fawran.mobileNumber} (${p.fawran.beneficiaryName}, ${p.fawran.bankName})` : '',
@@ -237,7 +237,7 @@ async function generateSupportReply({ message, history, currency, db }) {
     ].filter(Boolean).join('\n\n');
 
     // Check if the message directly asks for an order ID first so live order status is always exact!
-    if (/qlm[- ]?\d{3,6}/i.test(message)) {
+    if (/(ahc|qlm)[- ]?\d{3,6}/i.test(message)) {
       return buildLocalReply({ message, currency, db });
     }
 

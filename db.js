@@ -7,12 +7,12 @@ const DB_FILE = path.join(DATA_DIR, 'store.json');
 
 const DEFAULT_DATA = {
   settings: {
-    brandName: 'Qalam Studio',
-    brandTagline: 'Crafted branded essentials — made to be worn, gifted, and kept.',
-    announcement: 'Preorder Drop 01 is now open — pay manually via Ooredoo Money, Fawran, or M-Pesa.',
+    brandName: 'Ahadi Collections',
+    brandTagline: 'Considered garments, stationery, and everyday pieces — crafted in limited runs.',
+    announcement: 'Drop 01 · Preorders Now Open',
     whatsappNumber: '97433879935',
     whatsappDisplay: '+974 3387 9935',
-    supportEmail: 'hello@qalamstudio.example',
+    supportEmail: 'hello@ahadicollections.example',
     location: 'Doha, Qatar',
     defaultCurrency: 'QAR',
     rates: {
@@ -20,25 +20,25 @@ const DEFAULT_DATA = {
       KES: 35.4,
       USD: 0.274,
     },
-    deliveryFeeQar: 20,
-    freeDeliveryThresholdQar: 250,
-    preorderNote: 'Preorder batches ship within 10–14 business days after payment confirmation. In-stock items ship within 48 hours.',
+    deliveryFeeQar: 0,
+    freeDeliveryThresholdQar: 0,
+    preorderNote: 'Preorder batches ship within 10–14 business days after confirmation. In-stock items ship within 48 hours. Delivery arrangements are coordinated directly after your order is confirmed.',
     payments: {
       ooredoo: {
         enabled: true,
         label: 'Ooredoo Money',
         walletNumber: '+974 3387 9935',
-        accountName: 'Qalam Studio Merch',
-        instructions: 'Open the Ooredoo Money app → Send Money → Local Transfer → enter the wallet number above. Enter your Order ID in the reference note, complete the transfer, and upload the confirmation screenshot below.',
+        accountName: 'Ahadi Collections',
+        instructions: 'Open the Ooredoo Money app → Send Money → Local Transfer → enter the wallet number above. Include your name in the note, complete the transfer, and upload the confirmation screenshot below.',
       },
       fawran: {
         enabled: true,
         label: 'Fawran',
-        alias: 'QALAMMERCH',
+        alias: 'AHADICOLLECTIONS',
         aliasType: 'Mobile / Alias',
         mobileNumber: '+974 3387 9935',
         bankName: 'QNB (Qatar National Bank)',
-        beneficiaryName: 'Qalam Studio LLC',
+        beneficiaryName: 'Ahadi Collections',
         instructions: 'Open your Qatar bank app → Fawran Instant Transfer → choose Alias or Mobile Number → verify the beneficiary name matches before confirming. Save the receipt screenshot and attach it below.',
       },
       mpesa: {
@@ -46,15 +46,15 @@ const DEFAULT_DATA = {
         label: 'M-Pesa',
         mode: 'Paybill',
         paybillNumber: '400200',
-        accountReference: 'Use your Order ID',
+        accountReference: 'Your Name / Order ID',
         sendPhone: '+254 700 123 456',
-        accountName: 'Qalam Studio KE',
-        instructions: 'Go to M-Pesa → Lipa na M-Pesa → Paybill → enter the Paybill number and your Order ID as the Account Number (or Send Money to the phone number listed). Paste the M-Pesa code or upload a screenshot of the confirmation SMS below.',
+        accountName: 'Ahadi Collections',
+        instructions: 'Go to M-Pesa → Lipa na M-Pesa → Paybill → enter the Paybill number and your name/Order ID as the Account Number (or Send Money to the phone number listed). Paste the M-Pesa code or upload a screenshot of the confirmation SMS below.',
       },
     },
     adminPasscode: 'admin123',
     geminiApiKey: '',
-    aiSystemNote: 'Friendly, concise, helpful brand concierge. Always confirm payment is manual (no card gateway needed) via Ooredoo Money, Fawran, or M-Pesa with screenshot proof.',
+    aiSystemNote: 'Refined, warm, concise brand concierge for Ahadi Collections. Do not mention delivery fees as fixed — delivery is coordinated after order confirmation.',
   },
   products: [
     {
@@ -257,10 +257,10 @@ function generateOrderId(existingOrders) {
   const existingIds = new Set(existingOrders.map((o) => o.id));
   for (let i = 0; i < 20; i++) {
     const num = 1042 + Math.floor(Math.random() * 8900);
-    const id = `QLM-${num}`;
+    const id = `AHC-${num}`;
     if (!existingIds.has(id)) return id;
   }
-  return `QLM-${Date.now().toString().slice(-5)}`;
+  return `AHC-${Date.now().toString().slice(-5)}`;
 }
 
 function generateProductId() {

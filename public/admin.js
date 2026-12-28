@@ -570,12 +570,12 @@ function renderAdminSettings() {
         </div>
         <div class="form-row">
           <div class="form-group">
-            <label class="form-label" for="st-fee">Delivery Fee (QAR)</label>
-            <input class="form-control" id="st-fee" type="number" min="0" value="${esc(s.deliveryFeeQar ?? 20)}" />
+            <label class="form-label" for="st-fee">Delivery Fee (QAR — leave 0 while TBD)</label>
+            <input class="form-control" id="st-fee" type="number" min="0" value="${esc(s.deliveryFeeQar ?? 0)}" />
           </div>
           <div class="form-group">
-            <label class="form-label" for="st-free">Free Delivery Threshold (QAR)</label>
-            <input class="form-control" id="st-free" type="number" min="0" value="${esc(s.freeDeliveryThresholdQar ?? 250)}" />
+            <label class="form-label" for="st-free">Free Delivery Threshold (QAR — optional)</label>
+            <input class="form-control" id="st-free" type="number" min="0" value="${esc(s.freeDeliveryThresholdQar ?? 0)}" />
           </div>
         </div>
       </div>
