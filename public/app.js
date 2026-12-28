@@ -160,6 +160,17 @@ function applyConfigToDOM() {
   document.getElementById('floating-wa-btn').href = waHref;
   document.getElementById('footer-wa-link').href = waHref;
 
+  const socials = c.socials || {};
+  const socialMap = [
+    ['social-ig', socials.instagram || 'https://instagram.com/ahadicollections'],
+    ['social-tt', socials.tiktok || 'https://tiktok.com/@ahadicollections'],
+    ['social-fb', socials.facebook || 'https://facebook.com/ahadicollections'],
+  ];
+  for (const [id, href] of socialMap) {
+    const el = document.getElementById(id);
+    if (el) el.href = href;
+  }
+
   const aiLabel = document.getElementById('ai-mode-label');
   if (aiLabel) {
     aiLabel.textContent = c.aiMode === 'gemini_live' ? '· Live Gemini AI' : '· Free';

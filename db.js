@@ -14,6 +14,11 @@ const DEFAULT_DATA = {
     whatsappDisplay: '+974 3387 9935',
     supportEmail: 'hello@ahadicollections.example',
     location: 'Doha, Qatar',
+    socials: {
+      instagram: 'https://instagram.com/ahadicollections',
+      tiktok: 'https://tiktok.com/@ahadicollections',
+      facebook: 'https://facebook.com/ahadicollections',
+    },
     defaultCurrency: 'QAR',
     rates: {
       QAR: 1,

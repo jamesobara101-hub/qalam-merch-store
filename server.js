@@ -558,6 +558,17 @@ app.put('/api/admin/settings', requireAdmin, (req, res) => {
       USD: Math.max(0.01, Number(body.rates.USD) || s.rates.USD),
     };
   }
+  if (body.socials && typeof body.socials === 'object') {
+    s.socials = s.socials || {};
+    for (const key of ['instagram', 'tiktok', 'facebook']) {
+      if (typeof body.socials[key] === 'string') {
+        const val = body.socials[key].trim();
+        if (!val || /^https?:\/\//i.test(val)) {
+          s.socials[key] = val.slice(0, 300);
+        }
+      }
+    }
+  }
   if (body.payments) {
     if (body.payments.ooredoo) {
       s.payments.ooredoo = { ...s.payments.ooredoo, ...body.payments.ooredoo, enabled: Boolean(body.payments.ooredoo.enabled) };

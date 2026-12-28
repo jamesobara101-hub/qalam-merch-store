@@ -578,6 +578,20 @@ function renderAdminSettings() {
             <input class="form-control" id="st-free" type="number" min="0" value="${esc(s.freeDeliveryThresholdQar ?? 0)}" />
           </div>
         </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="st-ig">Instagram URL</label>
+            <input class="form-control" id="st-ig" type="url" value="${esc(s.socials?.instagram || '')}" placeholder="https://instagram.com/ahadicollections" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="st-tt">TikTok URL</label>
+            <input class="form-control" id="st-tt" type="url" value="${esc(s.socials?.tiktok || '')}" placeholder="https://tiktok.com/@ahadicollections" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="st-fb">Facebook URL</label>
+          <input class="form-control" id="st-fb" type="url" value="${esc(s.socials?.facebook || '')}" placeholder="https://facebook.com/ahadicollections" />
+        </div>
       </div>
 
       <div class="pay-info-card" style="margin-bottom:18px;">
@@ -664,6 +678,11 @@ function renderAdminSettings() {
       whatsappDisplay: body.querySelector('#st-wa-disp').value,
       deliveryFeeQar: Number(body.querySelector('#st-fee').value),
       freeDeliveryThresholdQar: Number(body.querySelector('#st-free').value),
+      socials: {
+        instagram: body.querySelector('#st-ig').value.trim(),
+        tiktok: body.querySelector('#st-tt').value.trim(),
+        facebook: body.querySelector('#st-fb').value.trim(),
+      },
       rates: {
         QAR: 1,
         KES: Number(body.querySelector('#st-rate-kes').value),
