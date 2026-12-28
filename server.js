@@ -24,8 +24,9 @@ fs.mkdirSync(PROOFS_DIR, { recursive: true });
 fs.mkdirSync(PRODUCT_IMG_DIR, { recursive: true });
 
 app.use(express.json({ limit: '2mb' }));
+app.use('/images', express.static(path.join(__dirname, 'public', 'images'), { maxAge: '7d', immutable: false }));
 app.use(express.static(path.join(__dirname, 'public')));
-app.use('/uploads/products', express.static(PRODUCT_IMG_DIR));
+app.use('/uploads/products', express.static(PRODUCT_IMG_DIR, { maxAge: '1d' }));
 
 // Admin sessions (in-memory secure tokens)
 const adminSessions = new Set();

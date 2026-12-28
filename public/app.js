@@ -200,7 +200,7 @@ function renderCategoryTiles() {
       const count = StoreState.products.filter((p) => p.category === cat).length;
       return `
         <button type="button" class="cat-tile" data-tile-cat="${esc(cat)}">
-          <img src="${esc(sample?.image || '/images/hero-merch.jpg')}" alt="${esc(cat)}" class="cat-tile-img" loading="lazy" />
+          <img src="${esc(sample?.image || '/images/hero-merch.jpg')}" alt="${esc(cat)}" class="cat-tile-img" />
           <div class="cat-tile-body">
             <strong>${esc(cat)}</strong>
             <span>${count} ${count === 1 ? 'piece' : 'pieces'} &rarr;</span>
@@ -270,7 +270,7 @@ function renderProductGrid() {
       return `
         <article class="product-card">
           <div class="product-media" data-open-product="${esc(p.id)}">
-            <img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy" />
+            <img src="${esc(p.image)}" alt="${esc(p.name)}" />
             <span class="status-badge ${badgeClass}">${badgeText}</span>
           </div>
           <div class="product-info-row">
@@ -319,7 +319,7 @@ function renderSignaturePieces() {
       const soldOut = p.stock <= 0;
       return `
         <article class="sig-card">
-          <img src="${esc(p.image)}" alt="${esc(p.name)}" data-sig-open="${esc(p.id)}" loading="lazy" />
+          <img src="${esc(p.image)}" alt="${esc(p.name)}" data-sig-open="${esc(p.id)}" />
           <div>
             <span class="product-category">${esc(p.availability === 'preorder' ? 'Preorder' : 'In Stock')}</span>
             <h3 data-sig-open="${esc(p.id)}">${esc(p.name)}</h3>
